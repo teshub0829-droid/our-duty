@@ -1,0 +1,4 @@
+# 로그인은 함수 안에서 직접 확인하므로 Supabase JWT 검사는 끈다.
+[functions.duty]
+verify_jwt = false
+entrypoint = "./functions/duty/index.js"
