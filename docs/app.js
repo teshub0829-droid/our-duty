@@ -181,11 +181,11 @@ function calendar() {
   for (let i = 0; i < 42; i++) {
     const d = C.add(start, i); if (i % 7 === 0 && i && d.slice(0, 7) > S.month) break;
     const name = hol(d), w = C.dow(d), ev = on(d), l = C.lunar(d), emo = ids.map(p => dayOf(p, d).emoji || '').join('');
-    h += `<button data-d="${d}" class="${d.slice(0, 7) === S.month ? '' : 'out'} ${d === now ? 'now' : ''}" aria-label="${C.label(d)}"><span class="num"><span class="${name || !w ? 'off' : w === 6 ? 'nite' : ''}">${+d.slice(8)}</span><small class="${name ? 'off' : 'note'}">${name ? esc(name) : l.d === 1 || l.d === 15 ? `음${l.m}.${l.d}` : ''}</small></span>
+    h += `<button data-d="${d}" class="${d.slice(0, 7) === S.month ? '' : 'out'} ${d === now ? 'now' : ''}" aria-label="${C.label(d)}"><span class="num"><span class="${name || w % 6 === 0 ? 'off' : ''}">${+d.slice(8)}</span><small class="${name ? 'off' : 'note'}">${name ? esc(name) : l.d === 1 || l.d === 15 ? `음${l.m}.${l.d}` : ''}</small></span>
 ${ids.length ? `<span class="duty ${ids.length > 1 ? 'two' : ''}">${ids.map(p => { const c = dutyOf(p, d); return `<span class="${tone(c)}">${esc(c)}</span>`; }).join('')}</span>` : ''}${emo ? `<span class="ev">${esc(emo)}</span>` : ''}${ev.slice(0, ev.length > 3 ? 2 : 3).map(e => `<span class="ev ${hue(e)}">${esc(e.title)}</span>`).join('')}${ev.length > 3 ? `<span class="ev note">외 ${ev.length - 2}개</span>` : ''}</button>`;
   }
   $('#main').innerHTML = `<div class="head"><h1>${+S.month.slice(0, 4)}년 ${+S.month.slice(5)}월</h1><button data-m="-1" aria-label="지난달">이전</button><button data-m="1" aria-label="다음 달">다음</button></div>
-<div class="wk">${[...C.WD].map((w, i) => `<span class="${i ? i === 6 ? 'nite' : '' : 'off'}">${w}</span>`).join('')}</div><div class="cal">${h}</div>`;
+<div class="wk">${[...C.WD].map((w, i) => `<span class="${i % 6 ? '' : 'off'}">${w}</span>`).join('')}</div><div class="cal">${h}</div>`;
   $('#main').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { d, m } = b.dataset; if (m) shift(+m); if (d) daySheet(d); };
 }
 let tx, ty;
@@ -227,7 +227,7 @@ function workSheet(p, d) {
 const COLORS = ['파랑', '빨강', '초록', '주황', '검정'];
 function eventSheet(e, d) {
   const mine = !e || e.owner === S.data.me, l0 = C.lunar(d);
-  const v = e ? structuredClone(e) : { title: '', date: d, time: '', repeat: '', memo: '', color: 0, private: false, reminders: [{ days: 1, at: '08:00' }] };
+  const v = e ? structuredClone(e) : { title: '', date: d, time: '', repeat: '', memo: '', color: 0, private: false, reminders: [{ days: 1, at: '09:00' }] };
   v.cal = v.lunar ? 'lunar' : 'solar'; v.lunar ||= { y: C.lunarYear(d), m: l0.m, d: l0.d };
   const seg = (k, opts) => `<div class="seg">${opts.map(([o, t]) => `<button data-k="${k}" data-o="${o}">${esc(t)}</button>`).join('')}</div>`;
   const DAYS = [0, 1, 2, 3, 7, 14, 30], dn = n => n ? `${n}일 전` : '당일';
@@ -241,7 +241,7 @@ ${mine ? `<label class="ck"><input type="checkbox" id="e-pv"${v.private ? ' chec
 <label class="ck"><input type="checkbox" id="e-year"${v.repeat ? ' checked' : ''}>매년 반복 (생일, 기념일)</label></div>
 <label><span>시간 (없으면 비워 두세요)</span><input id="e-time" type="time" value="${esc(v.time)}"></label>
 <div class="box"><b>알림</b><div id="e-rem"></div>
-<div class="row"><label><span>언제</span><select id="e-days">${DAYS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${dn(n)}</option>`).join('')}<option value="x">직접 입력</option></select></label><label id="e-nl" hidden><span>며칠 전</span><input id="e-n" type="number" min="0" max="365" inputmode="numeric" value="5"></label><label><span>몇 시에</span><input id="e-at" type="time" value="08:00"></label><button data-add>알림 추가</button></div>
+<div class="row"><label><span>언제</span><select id="e-days">${DAYS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${dn(n)}</option>`).join('')}<option value="x">직접 입력</option></select></label><label id="e-nl" hidden><span>며칠 전</span><input id="e-n" type="number" min="0" max="365" inputmode="numeric" value="5"></label><label><span>몇 시에</span><input id="e-at" type="time" value="09:00"></label><button data-add>알림 추가</button></div>
 <p class="note" id="e-when"></p></div>
 <label><span>메모</span><textarea id="e-memo" rows="2" maxlength="1000">${esc(v.memo)}</textarea></label>
 <div class="seg" id="e-color">${COLORS.map((c, i) => `<button data-k="color" data-o="${i}" class="sw" aria-label="${c}"><span class="c${i}">●</span></button>`).join('')}</div>
@@ -370,7 +370,7 @@ function settings() {
 <h2>알림</h2><p>${st}</p><div class="seg">${S.push === 'on' ? '<button data-a="test">시험 알림 보내기</button><button data-a="off">이 휴대폰 알림 끄기</button>' : S.push === 'off' ? '<button class="go" data-a="on">알림 켜기</button>' : ''}</div>
 <h2>홈 화면에 추가</h2>${matchMedia('(display-mode: standalone)').matches ? '<p>홈 화면 앱으로 쓰고 있습니다.</p>' : installEvt ? '<button data-a="install">홈 화면에 추가</button>' : '<p>크롬 오른쪽 위 점 세 개 메뉴에서 ‘홈 화면에 추가’를 누르세요.</p>'}
 ${workers().length ? `<h2>오티와 연차</h2><table><tr><th></th><th>이번 달 오티</th><th>올해 오티</th><th>올해 연차</th></tr>${workers().map(p => `<tr><td>${esc(p.name)}</td><td>${sum(p.id, 'ot', m)}시간</td><td>${sum(p.id, 'ot', y)}시간</td><td>${sum(p.id, 'leave', y)}일</td></tr>`).join('')}</table>` : ''}
-<h2>공휴일 직접 추가</h2><p class="note">법정 공휴일과 대체공휴일은 자동으로 나옵니다. 선거일과 임시공휴일은 여기에 넣어 주세요.</p>
+<h2>공휴일 직접 추가</h2><p class="note">법정 공휴일, 대체공휴일, 확정된 선거일(2028년 국회의원선거까지)은 자동으로 나옵니다. 앞으로 새로 정해지는 임시공휴일은 여기에 넣어 주세요.</p>
 ${S.data.holidays.map((h, i) => `<div class="row"><span class="fx">${esc(h.date)} ${esc(h.name)}</span><button class="del" data-a="hdel" data-i="${i}">지우기</button></div>`).join('')}
 <div class="row"><label><span>날짜</span><input id="h-date" type="date"></label><label><span>이름</span><input id="h-name" maxlength="15" value="임시공휴일"></label><button data-a="hadd">추가</button></div>
 <h2>비밀번호 바꾸기</h2><form id="pw"><input type="text" autocomplete="username" value="${esc(S.data.people.find(p => p.id === S.data.me).login)}" hidden><label><span>지금 비밀번호</span><input id="p-old" type="password" autocomplete="current-password" required></label><label><span>새 비밀번호 (8자 이상)</span><input id="p-new" type="password" autocomplete="new-password" minlength="8" required></label><p class="err"></p><button class="go">바꾸기</button></form>

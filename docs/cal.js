@@ -24,6 +24,11 @@ export function lunar(d) {
   return lunarCache.get(d);
 }
 
+// 규칙으로 계산할 수 없는 선거일과 임시공휴일. 정부나 선거관리위원회가 확정한 날만 넣는다.
+const FIXED = {
+  '2024-04-10': '국회의원선거일', '2024-10-01': '임시공휴일', '2025-01-27': '임시공휴일', '2025-06-03': '대통령선거일',
+  '2026-06-03': '지방선거일', '2028-04-12': '국회의원선거일',
+};
 const holidayCache = new Map();
 export function yearHolidays(y) {
   if (holidayCache.has(y)) return holidayCache.get(y);
@@ -62,11 +67,12 @@ export function yearHolidays(y) {
     while (dow(d) % 6 === 0 || out[d]) d = add(d, 1);
     put(d, '대체공휴일');
   }
+  for (const [d, n] of Object.entries(FIXED)) if (+d.slice(0, 4) === y) put(d, n);
   holidayCache.set(y, out);
   return out;
 }
 export const holiday = (d, custom = []) =>
-  [...(yearHolidays(+d.slice(0, 4))[d] || []), ...custom.filter(h => h.date === d).map(h => h.name)].join(', ');
+  [...new Set([...(yearHolidays(+d.slice(0, 4))[d] || []), ...custom.filter(h => h.date === d).map(h => h.name)])].join(', ');
 
 export const PRESETS = [
   ['일근 (주말, 공휴일 휴무)', '주', true],

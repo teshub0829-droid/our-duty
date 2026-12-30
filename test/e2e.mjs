@@ -19,6 +19,9 @@ const X=await dev('X');await join(X,'ccc','남');await X.waitForFunction(()=>doc
 await A.reload();await A.waitForSelector('.cal');
 assert(!(await A.innerText('.cal')).match(/[주야비휴]/)&&!(await A.innerText('#main')).match(/남편|아내|같이|공통/));await A.click('#nav [data-t=roster]');await A.click('#r-on');await A.waitForSelector('#r-pre');await A.selectOption('#r-pre','0');await A.click('[data-save]');await A.waitForSelector('.cal');
 await B.click('#nav [data-t=roster]');await B.click('#r-on');await B.waitForSelector('#r-pre');await B.selectOption('#r-pre','3');await B.click('[data-t="1"]');await B.selectOption('#r-pre','2');await B.check('#r-show');await B.click('[data-t="0"]:not(#nav *)');await B.click('[data-s="1"]');await shot(B,'roster');await B.click('[data-save]');await B.waitForSelector('.cal');
+// 토요일과 일요일은 빨간색, 새 일정의 알림 기본값은 오전 9시
+assert(await A.evaluate(()=>{const c=[...document.querySelectorAll('.cal [data-d]')],red=x=>x.querySelector('.num span').classList.contains('off'),w=x=>new Date(x.dataset.d).getUTCDay();return c.length>27&&c.filter(x=>w(x)%6===0).every(red)&&!document.querySelector('.wk .nite')}));
+await A.click('#nav [data-t=list]');await A.click('[data-new]');assert.equal(await A.inputValue('#e-at'),'09:00');assert.match(await A.innerText('#e-rem'),/오전 9시/);await A.click('[data-back]');await A.evaluate(()=>document.querySelector('#dlg').close?.());
 // 일정
 async function ev(p,o){await p.click('#nav [data-t=list]');await p.click('[data-new]');await p.fill('#e-title',o.t);if(o.priv)await p.check('#e-pv');if(o.rep)await p.check('#e-year');if(o.l){await p.click('[data-k=cal][data-o=lunar]');await p.fill('#e-ly',o.l[2]);await p.fill('#e-lm',o.l[0]);await p.fill('#e-ld',o.l[1])}else await p.fill('#e-date',o.d);if(o.time)await p.fill('#e-time',o.time);if(o.c)await p.click(`[data-k=color][data-o="${o.c}"]`);
  if(o.two){await p.selectOption('#e-days','2');await p.fill('#e-at','21:30');await p.click('[data-add]')}
